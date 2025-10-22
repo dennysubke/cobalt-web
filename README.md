@@ -10,63 +10,32 @@
             cobalt.tools
         </a>
     </p>
-    <p>
-        <a href="https://discord.gg/pQPt8HBUPu">
-            💬 community discord server
-        </a>
-        <br/>
-        <a href="https://x.com/justusecobalt">
-            🐦 twitter
-        </a>
-        <a href="https://bsky.app/profile/cobalt.tools">
-            🦋 bluesky
-        </a>
-    </p>
-    <br/>
-</div>
 
-cobalt is a media downloader that doesn't piss you off. it's friendly, efficient, and doesn't have ads, trackers, paywalls or other nonsense.
+# 🌐 cobalt web (API + Web UI)
 
-paste the link, get the file, move on. that simple, just how it should be.
+This repository provides a self-hosted build of **cobalt**, featuring the **cobalt API** alongside the **cobalt web interface** for a complete, easy-to-deploy setup.
 
-### sponsors
-<div align="center" markdown="1">
-    <sup>special thanks to Warp for sponsoring the development of cobalt</sup>
-    <br>
-    <a href="https://go.warp.dev/cobalt">
-        <img alt="Warp banner" width="400" src="https://raw.githubusercontent.com/warpdotdev/brand-assets/be7d584f98e62b1579fd2e9338d4c7318a732f1b/Github/Sponsor/Warp-Github-LG-03.png">
-    </a>
+While the official cobalt Docker image includes only the API, this fork adds the **Web UI** layer, allowing users to interact with the API through a clean, modern web interface.
 
-### [Warp, built for coding with multiple AI agents](https://go.warp.dev/cobalt)
-</div>
+## ✨ Features
 
-#### RoyaleHosting
-cobalt is sponsored by [royalehosting.net](https://royalehosting.net/?partner=cobalt), and a part of our infrastructure is hosted on their network. we really appreciate their kindness and support!
+- Integrated **API** and **Web UI** in a single setup  
+- Modern frontend built with **Svelte**  
+- Lightweight **Node.js / Express** backend  
+- Ready for **Docker** and self-hosting environments  
+- Privacy-friendly — no ads, tracking, or telemetry  
+- Works across `amd64` and `arm64` architectures  
 
-### cobalt monorepo
-this monorepo includes source code for api, frontend, and related packages:
-- [api tree & readme](/api/)
-- [web tree & readme](/web/)
-- [packages tree](/packages/)
+## 🛠️ Technical Overview
 
-it also includes documentation in the [docs tree](/docs/):
-- [how to run a cobalt instance](/docs/run-an-instance.md)
-- [how to protect a cobalt instance](/docs/protect-an-instance.md)
-- [cobalt api instance environment variables](/docs/api-env-variables.md)
-- [cobalt api documentation](/docs/api.md)
+- **Frontend:** Svelte (cobalt web)  
+- **Backend:** Node.js + Express (cobalt API)  
+- **Build:** Multi-stage Docker image for portability  
+- **Configuration:** Environment variables for API and UI  
 
-### ethics
-cobalt is a tool that makes downloading public content easier. it takes **zero liability**.
-the end user is responsible for what they download, how they use and distribute that content.
-cobalt never caches any content, it [works like a fancy proxy](/api/src/stream/).
+## 🧩 Why this Fork
 
-cobalt is in no way a piracy tool and cannot be used as such.
-it can only download free & publicly accessible content.
-same content can be downloaded via dev tools of any modern web browser.
+The official cobalt build ships only the API service.  
+This fork extends it by bundling the Web UI, providing a unified experience for self-hosted deployments.
 
-### contributing
-if you're considering contributing to cobalt, first of all, thank you! check the [contribution guidelines here](/CONTRIBUTING.md) before getting started, they'll help you do your best right away.
 
-### licenses
-for relevant licensing information, see the [api](api/README.md) and [web](web/README.md) READMEs.
-unless specified otherwise, the remainder of this repository is licensed under [AGPL-3.0](LICENSE).
