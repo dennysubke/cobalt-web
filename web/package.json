@@ -1,6 +1,6 @@
 {
     "name": "@imput/cobalt-web",
-    "version": "11.3",
+    "version": "11.5",
     "type": "module",
     "private": true,
     "scripts": {
