@@ -1,46 +1,26 @@
-FROM node:24-alpine AS base
-ENV PNPM_HOME="/pnpm"
-ENV PATH="$PNPM_HOME:$PATH"
+FROM --platform=$BUILDPLATFORM node:24-alpine AS web-build
+WORKDIR /src
 
-FROM base AS build
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY packages/version-info ./packages/version-info
+COPY web/package.json ./web/package.json
+RUN corepack enable && pnpm --filter @imput/cobalt-web... install --frozen-lockfile
+
+COPY web ./web
+# The prerendered version.json reads these three files from the upstream checkout.
+ARG COBALT_REVISION=a636575b09de1fc55d9b8cd98cac88f5f2f16b42
+RUN mkdir -p .git/logs && \
+    printf 'ref: refs/heads/main\n' > .git/HEAD && \
+    printf '0000000000000000000000000000000000000000 %s\n' "$COBALT_REVISION" > .git/logs/HEAD && \
+    printf '[remote "origin"]\n\turl = https://github.com/imputnet/cobalt.git\n' > .git/config
+RUN WEB_DEFAULT_API=/api pnpm --filter @imput/cobalt-web build
+
+FROM ghcr.io/imputnet/cobalt:11.7.1@sha256:28540f81d2cffbd9d089c08438e39a7689a7cee7e9a5b0f60de93a22d19f5dbe
 WORKDIR /app
-COPY . /app
-
-RUN corepack enable && pnpm add -g serve
-RUN apk add --no-cache python3 alpine-sdk
-
-# Build backend (cobalt-api)
-FROM build AS build-api
-WORKDIR /app
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
-    pnpm install --prod --frozen-lockfile
-RUN pnpm deploy --filter=@imput/cobalt-api --prod /prod/api
-
-# Build frontend (cobalt-web)
-FROM build AS build-web
-WORKDIR /app/web
-RUN --mount=type=cache,id=pnpm-web,target=/pnpm/store \
-    pnpm install --prod=false --frozen-lockfile
-
-# Set default fallback values to avoid build errors on Docker Hub
-ARG WEB_HOST=http://localhost:9001
-ARG WEB_DEFAULT_API=http://localhost:9000
-ENV WEB_HOST=${WEB_HOST}
-ENV WEB_DEFAULT_API=${WEB_DEFAULT_API}
-
-RUN pnpm run build
-
-# Merge api+web results
-FROM base AS final
-WORKDIR /app
-
-RUN apk add --no-cache python3
-COPY --from=build-api --chown=node:node /prod/api /app
-COPY --from=build-web --chown=node:node /app/web /app/web
-COPY .git /app/.git
-
+COPY --from=web-build /src/web/build ./web/build
+COPY web/LICENSE ./web/LICENSE
+COPY api/src/cobalt.js ./src/cobalt.js
+COPY docker/start.mjs ./start.mjs
 USER node
-
-EXPOSE 9000
-EXPOSE 9001
-CMD [ "sh", "-c", "python3 -m http.server 9001 --directory /app/web/build & node src/cobalt" ]
+EXPOSE 9000 9001
+CMD ["node", "start.mjs"]

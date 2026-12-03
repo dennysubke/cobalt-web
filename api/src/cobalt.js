@@ -29,9 +29,11 @@ if (env.apiURL) {
         setupEnvWatcher();
     }
 
-    runAPI(express, app, __dirname, cluster.isPrimary);
+    await runAPI(express, app, __dirname, cluster.isPrimary);
 } else {
     console.log(
         Red("API_URL env variable is missing, cobalt api can't start.")
     )
 }
+
+export default app;

@@ -3,7 +3,7 @@ import { get } from "svelte/store";
 import settings from "$lib/state/settings";
 
 import { getSession, resetSession } from "$lib/api/session";
-import { currentApiURL } from "$lib/api/api-url";
+import { bundledApiURL, currentApiURL } from "$lib/api/api-url";
 import { turnstileEnabled, turnstileSolved } from "$lib/state/turnstile";
 import cachedInfo from "$lib/state/server-info";
 import { getServerInfo } from "$lib/api/server-info";
@@ -104,7 +104,19 @@ const request = async (requestBody: CobaltSaveRequestBody, justRetried = false) 
             ...extraHeaders,
         },
     })
-    .then(r => r.json())
+    .then(async r => {
+        if (api !== bundledApiURL() || getCachedInfo.origin !== api) return r.json();
+
+        // Picker, local processing and tunnel responses can all contain signed
+        // URLs. Only move this instance's own download links to the web origin.
+        const tunnel = new URL("/tunnel", getCachedInfo.info.cobalt.url).href + "?";
+        return JSON.parse(await r.text(), (_key, value) => {
+            if (typeof value !== "string" || !value.startsWith(tunnel)) return value;
+            const url = new URL(value);
+            const signed = ["id", "exp", "sig", "sec", "iv"].every(key => url.searchParams.has(key));
+            return signed ? `${window.location.origin}/tunnel${url.search}` : value;
+        });
+    })
     .catch((e) => {
         if (e?.message?.includes("timed out")) {
             return {

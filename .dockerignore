@@ -1,21 +1,12 @@
-# OS directory info files
+.git
 .DS_Store
 desktop.ini
-
-# node
-node_modules
-
-# static build
-build
-
-# secrets
-.env
-.env.*
-!.env.example
-cookies.json
-
-# docker
-docker-compose.yml
-
-# ide
 .vscode
+docker-compose.yml
+**/node_modules
+**/build
+**/.svelte-kit
+**/.env
+**/.env.*
+!**/.env.example
+**/cookies.json

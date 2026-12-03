@@ -1,41 +1,22 @@
-<div align="center">
-    <br/>
-    <p>
-        <img src="web/static/favicon.png" title="cobalt" alt="cobalt logo" width="100" />
-    </p>
-    <p>
-        best way to save what you love
-        <br/>
-        <a href="https://cobalt.tools">
-            cobalt.tools
-        </a>
-    </p>
+# cobalt web for Docker
 
-# 🌐 cobalt web (API + Web UI)
+This distribution packages the [cobalt web interface and API by imput](https://github.com/imputnet/cobalt) in one container for Umbrel and other self-hosted installations. It publishes images for `linux/amd64` and `linux/arm64` to [GitHub Container Registry](https://github.com/dennysubke/cobalt-web/pkgs/container/cobalt-web).
 
-This repository provides a self-hosted build of **cobalt**, featuring the **cobalt API** alongside the **cobalt web interface** for a complete, easy-to-deploy setup.
+## Run with Docker
 
-While the official cobalt Docker image includes only the API, this fork adds the **Web UI** layer, allowing users to interact with the API through a clean, modern web interface.
+```sh
+docker run -d --name cobalt --restart unless-stopped --read-only \
+  -p 9001:9001 -p 9000:9000 \
+  -e API_URL=http://localhost:9000/ \
+  ghcr.io/dennysubke/cobalt-web:11.7.1
+```
 
-## ✨ Features
+Open `http://localhost:9001` for the web interface. The browser uses `/api` on the same host and port, including when a reverse proxy serves the interface over HTTPS. On Umbrel, open cobalt from the dashboard. The processing server is selected automatically.
 
-- Integrated **API** and **Web UI** in a single setup  
-- Modern frontend built with **Svelte**  
-- Lightweight **Node.js / Express** backend  
-- Ready for **Docker** and self-hosting environments  
-- Privacy-friendly — no ads, tracking, or telemetry  
-- Works across `amd64` and `arm64` architectures  
+For clients connecting directly to the API port, set `API_URL` to the address those clients can reach, for example `http://192.168.1.25:9000/`. On Umbrel the existing direct API endpoint remains available on port `9013`.
 
-## 🛠️ Technical Overview
+## Release
 
-- **Frontend:** Svelte (cobalt web)  
-- **Backend:** Node.js + Express (cobalt API)  
-- **Build:** Multi-stage Docker image for portability  
-- **Configuration:** Environment variables for API and UI  
+The image combines the upstream 11.7 web interface with API 11.7.1 from [upstream commit a636575](https://github.com/imputnet/cobalt/commit/a636575b09de1fc55d9b8cd98cac88f5f2f16b42). To publish an update, sync the upstream source, update the API image digest and upstream revision in the Dockerfile and run the [release image workflow](https://github.com/dennysubke/cobalt-web/actions/workflows/docker.yml) on `main`.
 
-## 🧩 Why this Fork
-
-The official cobalt build ships only the API service.  
-This fork extends it by bundling the Web UI, providing a unified experience for self-hosted deployments.
-
-
+This distribution adds same-origin routing for the bundled web interface, API requests and download links. The original interface and services are developed by imput. The API is licensed under [AGPL-3.0](api/LICENSE) and the web interface under [CC BY-NC-SA 4.0](web/LICENSE). Branding and artwork are subject to [upstream’s terms](web/README.md#license).
